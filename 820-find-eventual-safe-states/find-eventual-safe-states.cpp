@@ -1,54 +1,34 @@
 class Solution {
-private:
-    bool dfs(int node, vector<vector<int>>& graph,
-             vector<int>& vis, vector<int>& pathVis,
-             vector<int>& check) {
-
-        vis[node] = 1;
-        pathVis[node] = 1;
-        check[node] = 0;
-
-        for(auto it : graph[node]) {
-
-            if(!vis[it]) {
-                if(dfs(it, graph, vis, pathVis, check) == true) {
-                    return true;
-                }
-            }
-
-            else if(pathVis[it] == 1) {
-                return true;
-            }
-        }
-
-        check[node] = 1;
-        pathVis[node] = 0;
-
-        return false;
-    }
-
 public:
     vector<int> eventualSafeNodes(vector<vector<int>>& graph) {
+        int V = graph.size();
+        vector<int> RevAdj[V];
+        vector<int> indegree(V,0);
 
-        int v = graph.size();
+        for(int i = 0; i < V; i++){
+            for(auto it: graph[i]){
+                RevAdj[it].push_back(i);
+                indegree[i]++;
+            }
+        }
 
-        vector<int> vis(v, 0);
-        vector<int> pathVis(v, 0);
-        vector<int> check(v, 0);
+        queue<int> q;
         vector<int> safeNodes;
-
-        for(int i = 0; i < v; i++) {
-            if(!vis[i]) {
-                dfs(i, graph, vis, pathVis, check);
-            }
+        for(int i = 0; i < V; i++){
+            if(indegree[i] == 0) q.push(i);
         }
 
-        for(int i = 0; i < v; i++) {
-            if(check[i] == 1) {
-                safeNodes.push_back(i);
+        while(!q.empty()){
+            int node = q.front();
+            q.pop();
+            safeNodes.push_back(node);
+
+            for(auto it : RevAdj[node]){
+                indegree[it]--;
+                if(indegree[it] == 0) q.push(it);
             }
         }
-
+        sort(safeNodes.begin(),safeNodes.end());
         return safeNodes;
     }
 };
